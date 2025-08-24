@@ -2,24 +2,45 @@
 <html>
     <body>
         <my-custom-element></my-custom-element>
+        <br/>
+        <my-custom-element-with-workaround></my-custom-element-with-workaround>
+
+        <template id="custom-element-template">
+            <span></span>
+        </template>
         <script>
             class MyCustomElement extends HTMLElement {
                 connectedCallback(){
+                    const template = document.getElementById('custom-element-template');
+                    const content = template.content.cloneNode(true);
                     const shadow = this.attachShadow({mode: 'open'});
-                    const spanElement = document.createElement('span');
-                    shadow.appendChild(spanElement);
+                    shadow.appendChild(content);
+                    const spanElement = shadow.querySelector('span');
 
-                    const xPathResult = new XPathEvaluator().evaluate(
-                        '//span',
-                        spanElement,
-                        null,
-                        XPathResult.UNORDERED_NODE_SNAPSHOT_TYPE
-                    );
-                    spanElement.innerText = `This is the span. Number of spans found: ${xPathResult.snapshotLength}`;
+                    // evaluate xpath after attaching to shadow
+                    const result = new XPathEvaluator().evaluate('//span', spanElement, null, XPathResult.UNORDERED_NODE_SNAPSHOT_TYPE);
+                    spanElement.innerText = `This is the span. Number of spans found: ${result.snapshotLength} (expected: 1)`
+                }
+            }
+
+            class MyCustomElementWithWorkaround extends HTMLElement {
+                connectedCallback(){
+                    const template = document.getElementById('custom-element-template');
+                    const content = template.content.cloneNode(true);
+                    const shadow = this.attachShadow({mode: 'open'});
+
+                    const spanElement = content.querySelector('span');
+
+                    // evaluate xpath before attaching to shadow
+                    const result = new XPathEvaluator().evaluate('//span', spanElement, null, XPathResult.UNORDERED_NODE_SNAPSHOT_TYPE);
+                    spanElement.innerText = `This is the span. Number of spans found: ${result.snapshotLength} (expected: 1)`
+
+                    shadow.appendChild(content);
                 }
             }
 
             customElements.define('my-custom-element', MyCustomElement)
+            customElements.define('my-custom-element-with-workaround', MyCustomElementWithWorkaround)
         </script>
     </body>
 </html>
