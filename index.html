@@ -2,19 +2,12 @@
 <html>
     <body>
         <my-custom-element></my-custom-element>
-
-        <template id="custom-element-template">
-            <span>this is the span</span>
-        </template>
         <script>
             class MyCustomElement extends HTMLElement {
                 connectedCallback(){
-                    const template = document.getElementById('custom-element-template');
-                    const content = template.content.cloneNode(true);
                     const shadow = this.attachShadow({mode: 'open'});
-                    shadow.appendChild(content);
-                    
-                    const spanElement = shadow.querySelector('span');
+                    const spanElement = document.createElement('span');
+                    shadow.appendChild(spanElement);
 
                     const xPathResult = new XPathEvaluator().evaluate(
                         '//span',
@@ -22,7 +15,7 @@
                         null,
                         XPathResult.UNORDERED_NODE_SNAPSHOT_TYPE
                     );
-                    console.log('number of nodes found:', xPathResult.snapshotLength)
+                    spanElement.innerText = `This is the span. Number of spans found: ${xPathResult.snapshotLength}`;
                 }
             }
 
